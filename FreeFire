@@ -1,0 +1,143 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+// Definição da struct Item com os campos char nome[30], char tipo[20] e int quantidade
+struct Item {
+    char nome[30];
+    char tipo[20];
+    int quantidade;
+};
+
+// Vetor de structs com capacidade para armazenar até 10 itens
+struct Item mochila[10];
+int totalItens = 0;
+
+// Funções obrigatórias: inserirItem(); removerItem(); listarItens(); buscarItem()
+void inserirItem();
+void removerItem();
+void listarItens();
+void buscarItem();
+
+int main() {
+    int opcao;
+    
+    // Sistema de inventário com menu interativo
+    do {
+        printf("\nSistema de Mochila - Escolha uma opcao:\n");
+        printf("1. Inserir Item\n");
+        printf("2. Remover Item\n");
+        printf("3. Listar Itens\n");
+        printf("4. Buscar Item\n");
+        printf("0. Sair\n");
+        printf("Opcao: ");
+        scanf("%d", &opcao);
+        
+        switch(opcao) {
+            case 1:
+                inserirItem();  // Cadastrar novo item
+                break;
+            case 2:
+                removerItem();  // Excluir item por nome
+                break;
+            case 3:
+                listarItens();  // Mostrar todos os itens
+                break;
+            case 4:
+                buscarItem();   // Buscar item por nome
+                break;
+            case 0:
+                printf("Saindo do sistema...\n");
+                break;
+            default:
+                printf("Opcao invalida!\n");
+        }
+        
+    } while(opcao != 0);
+    
+    return 0;
+}
+
+// Função para cadastrar item na mochila
+void inserirItem() {
+    if (totalItens >= 10) {
+        printf("Erro: Mochila cheia! Limite de 10 itens.\n");
+        return;
+    }
+    
+    printf("Cadastro de Item:\n");
+    printf("Nome: ");
+    scanf("%29s", mochila[totalItens].nome);  // Uso seguro de scanf para strings
+    printf("Tipo (arma/municao/cura): ");
+    scanf("%19s", mochila[totalItens].tipo);
+    printf("Quantidade: ");
+    scanf("%d", &mochila[totalItens].quantidade);
+    
+    totalItens++;
+    printf("Item cadastrado com sucesso!\n");
+    listarItens();  // Listagem após cada operação
+}
+
+// Função para remover item da mochila por nome
+void removerItem() {
+    char nome[30];
+    int encontrado = 0;
+    
+    printf("Remocao de Item\n");
+    printf("Nome do item a remover: ");
+    scanf("%29s", nome);
+    
+    // Busca sequencial pelo item
+    for (int i = 0; i < totalItens; i++) {
+        if (strcmp(mochila[i].nome, nome) == 0) {
+            // Remove item deslocando os demais
+            for (int j = i; j < totalItens - 1; j++) {
+                mochila[j] = mochila[j + 1];
+            }
+            totalItens--;
+            encontrado = 1;
+            printf("Item removido com sucesso!\n");
+            break;
+        }
+    }
+    
+    if (!encontrado) {
+        printf("Item nao encontrado na mochila.\n");
+    }
+    
+    listarItens();  // Listagem após cada operação
+}
+
+// Função para listar todos os itens registrados
+void listarItens() {
+    printf("\n=== ITENS NA MOCHILA ===\n");
+    if (totalItens == 0) {
+        printf("Mochila vazia.\n");
+        return;
+    }
+    
+    for (int i = 0; i < totalItens; i++) {
+        printf("Item %d: %s | %s | %d unidades\n", 
+               i+1, mochila[i].nome, mochila[i].tipo, mochila[i].quantidade);
+    }
+}
+
+// Função de busca sequencial que localize um item na mochila com base no nome
+void buscarItem() {
+    char nome[30];
+    
+    printf("Busca de Item\n");
+    printf("Nome do item a buscar: ");
+    scanf("%29s", nome);
+    
+    // Busca sequencial pelo nome
+    for (int i = 0; i < totalItens; i++) {
+        if (strcmp(mochila[i].nome, nome) == 0) {
+            printf("Item encontrado: %s | %s | %d unidades\n", 
+                   mochila[i].nome, mochila[i].tipo, mochila[i].quantidade);
+            return;
+        }
+    }
+    
+    printf("Item nao encontrado.\n");
+}
